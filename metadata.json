@@ -1,0 +1,8 @@
+{
+  "name": "CareLine HMS",
+  "description": "Complete Hospital Management System with patient care, clinical records, inpatient bed transfers, pharmacy, laboratory, billing, and real-time compliance auditing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
