@@ -316,7 +316,7 @@ export const RoleLoginPage: React.FC<RoleLoginPageProps> = ({
     medical_registration_number: '',
     medical_council: '',
     experience_years: '5',
-    consultation_fee: '100',
+    consultation_fee: '500',
   });
 
   // Strictly scoped demo credentials for THIS single portal ONLY
@@ -665,7 +665,7 @@ export const RoleLoginPage: React.FC<RoleLoginPageProps> = ({
                 specialty_id: reg.specialty_id ? Number(reg.specialty_id) : undefined,
                 qualification: reg.qualification.trim(),
                 experience_years: Number(reg.experience_years || 5),
-                consultation_fee: Number(reg.consultation_fee || 100),
+                consultation_fee: Number(reg.consultation_fee || 500),
               }
             : {}),
           ...(accountType === 'staff'

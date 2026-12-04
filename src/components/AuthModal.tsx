@@ -166,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     medical_registration_number: '',
     medical_council: '',
     experience_years: '5',
-    consultation_fee: '100',
+    consultation_fee: '500',
   });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [licenceFile, setLicenceFile] = useState<File | null>(null);
@@ -540,7 +540,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   specialty_id: reg.specialty_id ? Number(reg.specialty_id) : undefined,
                   qualification: reg.qualification.trim(),
                   experience_years: Number(reg.experience_years || 5),
-                  consultation_fee: Number(reg.consultation_fee || 100),
+                  consultation_fee: Number(reg.consultation_fee || 500),
                 }
               : {}),
             ...(accountType === 'staff'

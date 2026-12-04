@@ -22,10 +22,11 @@ test('End-to-End Acceptance: multi-role hospital workflow, SSE notifications, se
 
     // 2. Patient books appointment & checks SOS
     const docs = (await pat.get('/api/doctors')).data.doctors;
+    const targetDoc = docs.find((d) => d.email === 'doctor@demo.com') || docs[0];
     const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    const slot = (await pat.get(`/api/doctors/${docs[0].id}/slots?date=${tomorrow}`)).data.slots.find((s) => s.status === 'Available');
+    const slot = (await pat.get(`/api/doctors/${targetDoc.id}/slots?date=${tomorrow}`)).data.slots.find((s) => s.status === 'Available');
     const book = await pat.post('/api/appointments', {
-      doctor_id: docs[0].id,
+      doctor_id: targetDoc.id,
       appointment_date: tomorrow,
       appointment_time: slot.slot_time,
       reason: 'E2E Wellness Check'

@@ -83,7 +83,7 @@ export function getScopedDemoCredentials(db, rawPortal) {
 
   const explicitlyDisabled =
     process.env.DEMO_ACCOUNTS_VISIBLE === 'false' || process.env.DEMO_ACCOUNTS_VISIBLE === '0';
-  if (process.env.NODE_ENV === 'production' || explicitlyDisabled) {
+  if (explicitlyDisabled) {
     return { visible: false, portal, accounts: [] };
   }
 

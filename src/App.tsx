@@ -191,6 +191,7 @@ export default function App() {
     return 'dashboard';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [settingsSubTab, setSettingsSubTab] = useState<'general' | 'logs' | 'security' | 'roles'>('logs');
@@ -5229,6 +5230,92 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating Action Button (FAB) for Quick Access */}
+      {authUser && (
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+          <AnimatePresence>
+            {fabOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 15, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 15, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+                className="mb-3 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 w-64 space-y-1 text-xs"
+              >
+                <div className="px-3 py-2 font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-slate-800">
+                  Quick Actions
+                </div>
+                <button
+                  onClick={() => {
+                    setFabOpen(false);
+                    setActiveTab('appointments');
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors font-medium text-left"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <CalendarDays className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold">New Appointment</div>
+                    <div className="text-[10px] text-slate-400">Book visit or consultation</div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFabOpen(false);
+                    if (authUser.role === 'doctor') {
+                      setActiveTab('doctor_workspace');
+                    } else {
+                      setActiveTab('prescriptions');
+                    }
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors font-medium text-left"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Pill className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold">Create Prescription</div>
+                    <div className="text-[10px] text-slate-400">Order medicines & treatment</div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => {
+                    setFabOpen(false);
+                    if (authUser.role === 'patient') {
+                      setActiveTab('feedback');
+                    } else {
+                      setActiveTab('notifications');
+                    }
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors font-medium text-left"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <ShieldAlert className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold">Report Issue</div>
+                    <div className="text-[10px] text-slate-400">Submit feedback or support ticket</div>
+                  </div>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <button
+            onClick={() => setFabOpen(!fabOpen)}
+            className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30 flex items-center justify-center focus:outline-none transition-transform hover:scale-105 active:scale-95 group"
+            title="Quick Actions Menu"
+          >
+            {fabOpen ? (
+              <X className="w-6 h-6 transform rotate-90 transition-transform" />
+            ) : (
+              <Plus className="w-7 h-7 group-hover:rotate-90 transition-transform duration-200" />
+            )}
+          </button>
         </div>
       )}
     </div>

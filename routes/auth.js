@@ -124,8 +124,7 @@ export function createAuthRouter(db, jwtSecret, authenticate, broker = null, upl
       `SELECT COUNT(*) as cnt FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = 'admin' AND u.is_active = 1`
     );
     const demoAccountsVisible =
-      process.env.NODE_ENV !== 'production' &&
-      (process.env.DEMO_ACCOUNTS_VISIBLE === 'true' || process.env.DEMO_ACCOUNTS_VISIBLE === '1');
+      !(process.env.DEMO_ACCOUNTS_VISIBLE === 'false' || process.env.DEMO_ACCOUNTS_VISIBLE === '0');
     res.json({ needsSetup: !row || row.cnt === 0, demoAccountsVisible });
   });
 

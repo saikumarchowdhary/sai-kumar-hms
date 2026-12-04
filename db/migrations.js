@@ -648,9 +648,9 @@ export function runMigrations(db) {
       doctor_id INTEGER PRIMARY KEY REFERENCES doctor_profiles(id) ON DELETE CASCADE,
       offers_audio INTEGER NOT NULL DEFAULT 1,
       offers_video INTEGER NOT NULL DEFAULT 1,
-      fee_audio REAL NOT NULL DEFAULT 40,
-      fee_video REAL NOT NULL DEFAULT 60,
-      fee_in_person REAL NOT NULL DEFAULT 50,
+      fee_audio REAL NOT NULL DEFAULT 400,
+      fee_video REAL NOT NULL DEFAULT 450,
+      fee_in_person REAL NOT NULL DEFAULT 500,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );

@@ -14,16 +14,16 @@ export function seedClinicalData(db, roleMap, deptMap) {
 
   // Additional doctors & patients so directory, charts and beds feel realistic
   const extraDocs = [
-    { code: 'DOC-2002', email: 'dr.patel@demo.com', pass: 'PatelDoc#2002', name: 'Dr. Vikram Patel', spec: 'General Physician', dept: 'General Medicine', branch: 'MAIN', qual: 'MD, FACP', exp: 14, fee: 95 },
-    { code: 'DOC-2003', email: 'dr.chen@demo.com', pass: 'ChenDoc#2003', name: 'Dr. Mei Chen', spec: 'Neurologist', dept: 'Neurology', branch: 'NORTH', qual: 'MD, PhD Neurology', exp: 11, fee: 140 },
-    { code: 'DOC-2004', email: 'dr.miller@demo.com', pass: 'MillerDoc#2004', name: 'Dr. Lucas Miller', spec: 'Orthopedic Doctor', dept: 'Orthopedics', branch: 'SOUTH', qual: 'MS Orthopedics', exp: 16, fee: 130 },
-    { code: 'DOC-2005', email: 'dr.ahmed@demo.com', pass: 'AhmedDoc#2005', name: 'Dr. Layla Ahmed', spec: 'Pediatrician', dept: 'Pediatrics', branch: 'MAIN', qual: 'MD Pediatrics', exp: 9, fee: 85 }
+    { code: 'DOC-2002', email: 'dr.patel@demo.com', pass: 'PatelDoc#2002', name: 'Dr. Vikram Patel', spec: 'General Physician', dept: 'General Medicine', branch: 'MAIN', qual: 'MD, FACP', exp: 14, fee: 500 },
+    { code: 'DOC-2003', email: 'dr.chen@demo.com', pass: 'ChenDoc#2003', name: 'Dr. Mei Chen', spec: 'Neurologist', dept: 'Neurology', branch: 'NORTH', qual: 'MD, PhD Neurology', exp: 11, fee: 540 },
+    { code: 'DOC-2004', email: 'dr.miller@demo.com', pass: 'MillerDoc#2004', name: 'Dr. Lucas Miller', spec: 'Orthopedic Doctor', dept: 'Orthopedics', branch: 'SOUTH', qual: 'MS Orthopedics', exp: 16, fee: 530 },
+    { code: 'DOC-2005', email: 'dr.ahmed@demo.com', pass: 'AhmedDoc#2005', name: 'Dr. Layla Ahmed', spec: 'Pediatrician', dept: 'Pediatrics', branch: 'MAIN', qual: 'MD Pediatrics', exp: 9, fee: 500 }
   ];
 
   const defaultSpecId = Object.values(specMap)[0];
   db.run(
     `INSERT OR IGNORE INTO doctor_profiles (user_id, doctor_code, specialty_id, department_id, branch_id, qualification, experience_years, consultation_fee, bio, rating, schedule_configured)
-     VALUES (?, 'DR-2001', ?, ?, ?, 'MD, FACC Cardiology', 12, 120, 'Senior Interventional Cardiologist specializing in preventive heart care.', 4.9, 1)`,
+     VALUES (?, 'DR-2001', ?, ?, ?, 'MD, FACC Cardiology', 12, 550, 'Senior Interventional Cardiologist specializing in preventive heart care.', 4.9, 1)`,
     [docUser.id, specMap['Cardiologist'] || specMap['Cardiology'] || defaultSpecId, deptMap['Cardiology'], branchMap['MAIN']]
   );
 

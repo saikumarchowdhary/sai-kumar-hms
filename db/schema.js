@@ -128,7 +128,7 @@ export function initSchemaPart1(db) {
       qualification TEXT NOT NULL,
       registration_number TEXT,
       experience_years INTEGER NOT NULL DEFAULT 1,
-      consultation_fee REAL NOT NULL DEFAULT 50,
+      consultation_fee REAL NOT NULL DEFAULT 500,
       bio TEXT,
       photo_url TEXT,
       rating REAL DEFAULT 4.8,

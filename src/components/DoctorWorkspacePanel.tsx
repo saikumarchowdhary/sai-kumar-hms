@@ -87,7 +87,7 @@ export const DoctorWorkspacePanel: React.FC<DoctorWorkspacePanelProps> = ({
     phone: '',
     qualification: '',
     experience_years: '5',
-    consultation_fee: '100',
+    consultation_fee: '500',
     availability_status: 'Available',
     bio: '',
   });
@@ -110,7 +110,7 @@ export const DoctorWorkspacePanel: React.FC<DoctorWorkspacePanelProps> = ({
           phone: dashRes.doctor.phone || '',
           qualification: dashRes.doctor.qualification || '',
           experience_years: String(dashRes.doctor.experience_years ?? 5),
-          consultation_fee: String(dashRes.doctor.consultation_fee ?? 100),
+          consultation_fee: String(dashRes.doctor.consultation_fee ?? 500),
           availability_status: dashRes.doctor.availability_status || 'Available',
           bio: dashRes.doctor.bio || '',
         });
@@ -1048,7 +1048,7 @@ export const DoctorWorkspacePanel: React.FC<DoctorWorkspacePanelProps> = ({
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">Physician Credentials &amp; Availability</h3>
             <p className="text-slate-500 dark:text-slate-400">
-              Specialization: <strong>{dashboard?.doctor?.specialization || 'Specialist'}</strong> · Department: <strong>{dashboard?.doctor?.department_name || 'Clinical'}</strong> · Fee: <strong>₹{Number(dashboard?.doctor?.consultation_fee ?? docProfileForm.consultation_fee ?? 100).toLocaleString('en-IN')} INR</strong>
+              Specialization: <strong>{dashboard?.doctor?.specialization || 'Specialist'}</strong> · Department: <strong>{dashboard?.doctor?.department_name || 'Clinical'}</strong> · Fee: <strong>₹{Number(dashboard?.doctor?.consultation_fee ?? docProfileForm.consultation_fee ?? 500).toLocaleString('en-IN')} INR</strong>
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
