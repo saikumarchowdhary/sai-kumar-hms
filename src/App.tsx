@@ -98,6 +98,7 @@ import { NotificationsCenterPanel } from './components/NotificationsCenterPanel'
 import { DoctorWorkspacePanel } from './components/DoctorWorkspacePanel';
 import { StaffWorkspacesPanel } from './components/StaffWorkspacesPanel';
 import { EquipmentInventoryPanel } from './components/EquipmentInventoryPanel';
+import { RoleAccountOverviewCard } from './components/RoleAccountOverviewCard';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DoctorQueue } from './features/teleconsult/DoctorQueue';
@@ -2474,11 +2475,27 @@ export default function App() {
           )}
 
           {isRouteAuthorized && activeTab === 'dept_admin_workspace' && userRoleCode === 'department_admin' && (
-            <DepartmentAdminDashboardPanel onNotify={notify} refreshSignal={refreshSignal} initialSubTab={deptAdminSubTab} />
+            <DepartmentAdminDashboardPanel
+              onNotify={notify}
+              refreshSignal={refreshSignal}
+              initialSubTab={deptAdminSubTab}
+              onNavigateTab={(tabId, subTab) => {
+                setActiveTab(tabId);
+                if (tabId === 'dept_admin_workspace' && subTab) setDeptAdminSubTab(subTab as any);
+              }}
+            />
           )}
 
           {isRouteAuthorized && activeTab === 'hr_workspace' && ['hr', 'admin'].includes(userRoleCode) && (
-            <HrDashboardPanel onNotify={notify} refreshSignal={refreshSignal} initialSubTab={hrSubTab} />
+            <HrDashboardPanel
+              onNotify={notify}
+              refreshSignal={refreshSignal}
+              initialSubTab={hrSubTab}
+              onNavigateTab={(tabId, subTab) => {
+                setActiveTab(tabId);
+                if (tabId === 'hr_workspace' && subTab) setHrSubTab(subTab as HrSubTab);
+              }}
+            />
           )}
 
           {isRouteAuthorized && activeTab === 'publisher_workspace' && ['publisher', 'admin'].includes(userRoleCode) && (
@@ -2495,6 +2512,19 @@ export default function App() {
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">My Profile & Account Security</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Review your assigned role, hospital department details, contact information, and password security.</p>
               </div>
+              {!['patient', 'candidate'].includes(userRoleCode) && (
+                <RoleAccountOverviewCard
+                  refreshSignal={refreshSignal}
+                  onNavigateModule={(tabId, subTab) => {
+                    setTeleconsultRoute(null);
+                    setActiveTab(tabId);
+                    if (tabId === 'hr_workspace' && subTab) setHrSubTab(subTab as HrSubTab);
+                    if (tabId === 'dept_admin_workspace' && subTab) setDeptAdminSubTab(subTab as any);
+                    if (tabId === 'publisher_workspace' && subTab) setPubSubTab(subTab as any);
+                    if (tabId === 'approver_workspace' && subTab) setAppSubTab(subTab as any);
+                  }}
+                />
+              )}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <form onSubmit={handleSaveMyProfile} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4 text-xs">
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -3009,11 +3039,68 @@ export default function App() {
                       <Activity className="w-3.5 h-3.5" /> Open Nursing Station
                     </button>
                   )}
+                  {userRoleCode === 'pharmacist' && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('pharmacy')}
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <Pill className="w-3.5 h-3.5" /> Open Pharmacy &amp; Inventory
+                    </button>
+                  )}
+                  {['lab_staff', 'radiologist', 'bloodbank_staff'].includes(userRoleCode) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('pharmacy')}
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <Activity className="w-3.5 h-3.5" /> Open {userRoleCode === 'lab_staff' ? 'Laboratory Queue' : userRoleCode === 'radiologist' ? 'Radiology Queue' : 'Blood Bank'}
+                    </button>
+                  )}
+                  {userRoleCode === 'accountant' && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('billing')}
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" /> Open Billing &amp; Insurance
+                    </button>
+                  )}
+                  {['housekeeping', 'housekeeping_supervisor', 'case_manager'].includes(userRoleCode) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('beds')}
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <BedDouble className="w-3.5 h-3.5" /> Open Admissions &amp; Beds
+                    </button>
+                  )}
+                  {userRoleCode === 'external_coordinator' && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('operations')}
+                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <Briefcase className="w-3.5 h-3.5" /> Open External &amp; Operations
+                    </button>
+                  )}
                   <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     {wsConnected ? 'WebSocket Synchronized' : 'Standby Mode'}
                   </span>
                 </div>
               </div>
+
+              {userRoleCode !== 'doctor' && (
+                <RoleAccountOverviewCard
+                  refreshSignal={refreshSignal}
+                  onNavigateModule={(tabId, subTab) => {
+                    setTeleconsultRoute(null);
+                    setActiveTab(tabId);
+                    if (tabId === 'hr_workspace' && subTab) setHrSubTab(subTab as HrSubTab);
+                    if (tabId === 'dept_admin_workspace' && subTab) setDeptAdminSubTab(subTab as any);
+                  }}
+                />
+              )}
 
               {userRoleCode === 'admin' && dashboardStats?.kpis && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

@@ -28,6 +28,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { apiRequest, getAccessToken } from '../lib/api';
+import { RoleAccountOverviewCard } from './RoleAccountOverviewCard';
 
 export type HrSubTab =
   | 'overview'
@@ -50,9 +51,10 @@ interface Props {
   onNotify: (msg: string, tone?: 'success' | 'error') => void;
   refreshSignal: number;
   initialSubTab?: HrSubTab;
+  onNavigateTab?: (tabId: string, subTab?: string) => void;
 }
 
-export const HrDashboardPanel: React.FC<Props> = ({ onNotify, refreshSignal, initialSubTab = 'overview' }) => {
+export const HrDashboardPanel: React.FC<Props> = ({ onNotify, refreshSignal, initialSubTab = 'overview', onNavigateTab }) => {
   const [subTab, setSubTab] = useState<HrSubTab>(initialSubTab);
 
   const [dash, setDash] = useState<any>(null);
@@ -1058,6 +1060,15 @@ export const HrDashboardPanel: React.FC<Props> = ({ onNotify, refreshSignal, ini
       {/* OVERVIEW */}
       {subTab === 'overview' && (
         <div className="space-y-6">
+          <RoleAccountOverviewCard
+            refreshSignal={refreshSignal}
+            onNavigateModule={(tabId, nextSubTab) => {
+              if (tabId === 'hr_workspace' && nextSubTab) {
+                setSubTab(nextSubTab as HrSubTab);
+              }
+              onNavigateTab?.(tabId, nextSubTab);
+            }}
+          />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
               { label: 'Total Staff', val: k.totalEmployees ?? 0, cls: 'text-slate-900 dark:text-slate-100' },

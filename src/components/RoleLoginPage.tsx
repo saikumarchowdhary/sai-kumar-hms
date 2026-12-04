@@ -182,6 +182,10 @@ interface DemoCredentialItem {
   portal: string;
   role: string;
   user_code?: string;
+  employee_code?: string | null;
+  designation?: string | null;
+  shift?: string | null;
+  access_summary?: string;
   label?: string;
   name: string;
   email: string;
@@ -1601,11 +1605,25 @@ export const RoleLoginPage: React.FC<RoleLoginPageProps> = ({
                           {activeDemoAccount.label || portalMeta.shortTitle}
                           {activeDemoAccount.department ? ` · ${activeDemoAccount.department}` : ''}
                         </div>
+                        {(activeDemoAccount.employee_code || activeDemoAccount.user_code || activeDemoAccount.branch || activeDemoAccount.shift) && (
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
+                            {activeDemoAccount.employee_code || activeDemoAccount.user_code}
+                            {activeDemoAccount.branch ? ` · ${activeDemoAccount.branch}` : ''}
+                            {activeDemoAccount.shift ? ` · ${activeDemoAccount.shift} Shift` : ''}
+                          </div>
+                        )}
                       </div>
-                      <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                      <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-[10px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
                         DEMO ONLY
                       </span>
                     </div>
+
+                    {activeDemoAccount.access_summary && (
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-slate-700 pt-2">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">Includes access to: </span>
+                        {activeDemoAccount.access_summary}
+                      </div>
+                    )}
 
                     <div className="space-y-1.5 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                       <div className="flex items-center justify-between gap-2">

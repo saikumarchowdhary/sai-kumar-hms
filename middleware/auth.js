@@ -115,10 +115,11 @@ export function csrfProtect(req, res, next) {
 
 export function hydrateAuthenticatedUser(db, userId) {
   const user = db.get(
-    `SELECT u.id, u.user_code, u.email, u.full_name, u.phone, u.branch_id, u.department_id,
+    `SELECT u.id, u.user_code, u.hospital_id, u.email, u.full_name, u.phone, u.branch_id, u.department_id,
             u.is_active, COALESCE(u.is_demo, 0) as is_demo, u.account_status, u.last_login_at, COALESCE(u.token_version, 1) as token_version,
-            r.id as role_id, r.code as role, r.name as role_name, r.is_staff,
-            d.name as department_name, b.name as branch_name
+            r.id as role_id, r.code as role, r.name as role_name, r.description as role_description, r.is_staff,
+            d.name as department_name, d.code as department_code, d.category as department_category,
+            b.name as branch_name, b.code as branch_code
      FROM users u
      JOIN roles r ON r.id = u.role_id
      LEFT JOIN departments d ON d.id = u.department_id
@@ -128,12 +129,18 @@ export function hydrateAuthenticatedUser(db, userId) {
   );
   if (!user) return null;
   const perms = db.all(
-    `SELECT p.code FROM role_permissions rp
+    `SELECT p.code, p.module, p.description FROM role_permissions rp
      JOIN permissions p ON p.id = rp.permission_id
-     WHERE rp.role_id = ?`,
+     WHERE rp.role_id = ?
+     ORDER BY p.module ASC, p.code ASC`,
     [user.role_id]
   );
   user.permissions = perms.map((p) => p.code);
+  user.permission_details = perms.map((p) => ({
+    code: p.code,
+    module: p.module,
+    description: p.description || p.code
+  }));
   user.is_staff = Boolean(user.is_staff);
   user.is_demo = Boolean(user.is_demo);
   user.account_status = user.account_status || 'Active';
@@ -148,10 +155,46 @@ export function hydrateAuthenticatedUser(db, userId) {
     user.schedule_configured = doc ? Boolean(doc.schedule_configured) : false;
   }
   if (user.is_staff) {
-    const emp = db.get('SELECT id, employee_code, designation FROM employee_profiles WHERE user_id = ?', [user.id]);
+    const emp = db.get(
+      `SELECT ep.id, ep.employee_code, ep.hospital_id, ep.designation, ep.employment_type,
+              ep.qualification, ep.shift, ep.joining_date, ep.employment_status, ep.base_salary,
+              ep.license_number, ep.emergency_contact, ep.department_id, ep.branch_id,
+              d.name as emp_department_name, d.code as emp_department_code, d.category as emp_department_category,
+              b.name as emp_branch_name, b.code as emp_branch_code
+       FROM employee_profiles ep
+       LEFT JOIN departments d ON d.id = ep.department_id
+       LEFT JOIN branches b ON b.id = ep.branch_id
+       WHERE ep.user_id = ?`,
+      [user.id]
+    );
     user.employee_id = emp ? emp.id : null;
     user.employee_code = emp ? emp.employee_code : null;
+    user.hospital_id = emp?.hospital_id || user.hospital_id || null;
     user.designation = emp ? emp.designation : null;
+    user.employment_type = emp ? emp.employment_type : null;
+    user.qualification = emp ? emp.qualification : null;
+    user.shift = emp ? emp.shift : null;
+    user.joining_date = emp ? emp.joining_date : null;
+    user.employment_status = emp ? emp.employment_status : null;
+    user.base_salary = emp && emp.base_salary !== null && emp.base_salary !== undefined ? Number(emp.base_salary) : null;
+    user.license_number = emp ? emp.license_number : null;
+    user.emergency_contact = emp ? emp.emergency_contact : null;
+    if (!user.department_name && emp?.emp_department_name) {
+      user.department_id = emp.department_id;
+      user.department_name = emp.emp_department_name;
+      user.department_code = emp.emp_department_code;
+      user.department_category = emp.emp_department_category;
+    }
+    if (!user.branch_name && emp?.emp_branch_name) {
+      user.branch_id = emp.branch_id;
+      user.branch_name = emp.emp_branch_name;
+      user.branch_code = emp.emp_branch_code;
+    }
+  }
+  if (user.role === 'hr') {
+    const hrProf = db.get('SELECT id, employee_id_ref, status FROM hr_profiles WHERE user_id = ?', [user.id]);
+    user.hr_profile_id = hrProf ? hrProf.id : null;
+    user.hr_status = hrProf ? hrProf.status : null;
   }
   return user;
 }

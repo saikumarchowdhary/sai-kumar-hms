@@ -11,6 +11,7 @@ import { createNotification } from '../services/notifications.js';
 import { classifyLoginIdentifier, getPhoneLookupCandidates, normalizePhone } from '../services/phone.js';
 import { dispatchOtpDelivery } from '../services/integrations.js';
 import { getScopedDemoCredentials } from '../services/demoCredentials.js';
+import { buildRoleAccountDetails } from '../services/roleAccountDetails.js';
 import {
   SELF_REGISTER_STAFF_ROLES,
   generateNextPatientCode,
@@ -1327,5 +1328,9 @@ export function createAuthRouter(db, jwtSecret, authenticate, broker = null, upl
 
   router.post('/logout', (req, res) => { clearAuthCookie(req, res); res.json({ message: 'Logged out successfully.' }); });
   router.get('/me', authenticate, (req, res) => res.json({ user: req.user }));
+  router.get('/my-account-details', authenticate, asyncHandler(async (req, res) => {
+    const details = buildRoleAccountDetails(db, req.user);
+    res.json(details);
+  }));
   return router;
 }

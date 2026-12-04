@@ -16,17 +16,20 @@ import {
   Shield,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { RoleAccountOverviewCard } from './RoleAccountOverviewCard';
 
 interface Props {
   onNotify: (msg: string, tone?: 'success' | 'error') => void;
   refreshSignal: number;
   initialSubTab?: 'overview' | 'employees' | 'patients_ops' | 'leaves' | 'activity';
+  onNavigateTab?: (tabId: string, subTab?: string) => void;
 }
 
 export const DepartmentAdminDashboardPanel: React.FC<Props> = ({
   onNotify,
   refreshSignal,
   initialSubTab = 'overview',
+  onNavigateTab,
 }) => {
   const [subTab, setSubTab] = useState<'overview' | 'employees' | 'patients_ops' | 'leaves' | 'activity'>(initialSubTab);
   const [data, setData] = useState<any>(null);
@@ -213,6 +216,15 @@ export const DepartmentAdminDashboardPanel: React.FC<Props> = ({
 
       {subTab === 'overview' && (
         <div className="space-y-6">
+          <RoleAccountOverviewCard
+            refreshSignal={refreshSignal}
+            onNavigateModule={(tabId, nextSubTab) => {
+              if (tabId === 'dept_admin_workspace' && nextSubTab) {
+                setSubTab(nextSubTab as any);
+              }
+              onNavigateTab?.(tabId, nextSubTab);
+            }}
+          />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { label: 'Total Dept Employees', val: k.totalEmployees ?? 0, cls: 'text-slate-900 dark:text-slate-100' },

@@ -52,6 +52,24 @@ export function normalizeDemoPortal(rawPortal) {
   return PORTAL_ALIASES[key] || null;
 }
 
+const ROLE_ACCESS_SUMMARIES = {
+  patient: 'Book appointments, view EHR records, prescriptions & billing',
+  admin: 'Hospital-wide governance, RBAC, departments, finance, HR oversight & audit logs',
+  hr: 'Staff directory, attendance, leave approvals, shifts, payroll & recruitment',
+  department_admin: 'Assigned department staff, OPD/IPD operations, leave approvals & activity',
+  nurse: 'Nursing station, patient vitals, MAR, inpatient beds & medical equipment',
+  receptionist: 'Front desk check-in, OPD tokens, patient registration & billing',
+  case_manager: 'Admissions, bed coordination, insurance cases & external transfers',
+  lab_staff: 'Specimen collection, lab testing & diagnostic report release',
+  pharmacist: 'Prescription verification, dispensing & pharmacy inventory',
+  radiologist: 'Radiology imaging queue & scan report release',
+  accountant: 'Invoices, UPI/card payments, refunds, insurance claims & reconciliations',
+  housekeeping: 'Ward cleaning tasks, room sanitization & bed readiness',
+  housekeeping_supervisor: 'Room inspection checklists, housekeeping & bed turnover',
+  bloodbank_staff: 'Donor registry, blood stock inventory & compatibility issue',
+  external_coordinator: 'External providers, ambulance dispatch & purchase orders'
+};
+
 /**
  * Strictly returns ONLY demo credentials belonging to the requested single portal,
  * verified against active `is_demo = 1` users in the database.
@@ -117,30 +135,43 @@ export function getScopedDemoCredentials(db, rawPortal) {
 
   const placeholders = targetRoles.map(() => '?').join(', ');
   const dbRows = db.all(
-    `SELECT lower(u.email) as email_key, r.code as role_code
+    `SELECT lower(u.email) as email_key, r.code as role_code,
+            ep.employee_code, ep.designation, ep.shift,
+            d.name as department_name, b.name as branch_name
      FROM users u
      JOIN roles r ON r.id = u.role_id
+     LEFT JOIN employee_profiles ep ON ep.user_id = u.id
+     LEFT JOIN departments d ON d.id = COALESCE(ep.department_id, u.department_id)
+     LEFT JOIN branches b ON b.id = COALESCE(ep.branch_id, u.branch_id)
      WHERE r.code IN (${placeholders}) AND u.is_active = 1 AND COALESCE(u.is_demo, 0) = 1`,
     targetRoles
   );
-  const activeEmails = new Set(dbRows.map((r) => r.email_key));
-  if (activeEmails.size === 0) {
+  const dbByEmail = new Map(dbRows.map((r) => [r.email_key, r]));
+  if (dbByEmail.size === 0) {
     return { visible: false, portal, accounts: [] };
   }
 
   const accounts = DEMO_USERS
-    .filter((u) => targetRoles.includes(u.role) && activeEmails.has(u.email.toLowerCase()))
-    .map((u) => ({
-      portal,
-      role: u.role,
-      user_code: u.code,
-      label: u.role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      name: u.name,
-      email: u.email,
-      password: u.pass,
-      department: u.dept || '',
-      badge: 'DEMO ONLY'
-    }));
+    .filter((u) => targetRoles.includes(u.role) && dbByEmail.has(u.email.toLowerCase()))
+    .map((u) => {
+      const dbInfo = dbByEmail.get(u.email.toLowerCase());
+      return {
+        portal,
+        role: u.role,
+        user_code: u.code,
+        employee_code: dbInfo?.employee_code || null,
+        designation: dbInfo?.designation || null,
+        shift: dbInfo?.shift || null,
+        branch: dbInfo?.branch_name || 'MediCore Central Hospital',
+        label: u.role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        name: u.name,
+        email: u.email,
+        password: u.pass,
+        department: dbInfo?.department_name || u.dept || '',
+        access_summary: ROLE_ACCESS_SUMMARIES[u.role] || '',
+        badge: 'DEMO ONLY'
+      };
+    });
 
   return {
     visible: accounts.length > 0,
